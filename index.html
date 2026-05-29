@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rifa Día de las Madres — INAIPI</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div class="marca">
+      <img src="assets/img/logo.png" alt="Logo Asociación" class="logo" onerror="this.style.display='none'">
+      <div class="titulo">
+        <h1>Rifa Día de las Madres</h1>
+        <p>Asociación de Servidores Públicos del INAIPI</p>
+      </div>
+    </div>
+    <div class="acciones">
+      <button class="btn btn-secundario" id="btnActualizar" title="Recargar datos">🔄 Actualizar</button>
+      <a class="btn btn-secundario" href="admin.html">⚙️ Panel Admin</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h2>¡Que comience el sorteo! 🌷</h2>
+    <p>Selecciona una región para iniciar la rifa de sus premios.</p>
+  </section>
+
+  <main class="grid-regiones" id="gridRegiones"></main>
+
+  <!-- Modal de sorteo -->
+  <div class="modal-overlay" id="modalSorteo">
+    <div class="modal-sorteo">
+      <div class="modal-cabecera">
+        <h3>Sorteo en curso</h3>
+        <div class="velocidad-control" id="velocidadControl" title="Velocidad del sorteo">
+          <button data-vel="lento">🐢 Lento</button>
+          <button data-vel="normal">🐰 Normal</button>
+          <button data-vel="rapido" class="activa">⚡ Rápido</button>
+        </div>
+        <span class="progreso" id="progresoSorteo">—</span>
+      </div>
+      <div class="modal-cuerpo" style="position:relative">
+        <div class="confeti-container" id="confetiContainer"></div>
+        <div class="premio-info" id="infoPremio"></div>
+        <div class="bombo" id="bombo">
+          <div class="linea-central"></div>
+          <div class="flecha izq">▶</div>
+          <div class="flecha der">▶</div>
+        </div>
+        <div class="ganadores-resumen" id="resumenGanadores"></div>
+      </div>
+      <div class="modal-pie">
+        <div class="ganador-msg oculto" id="mensajeGanador"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secundario" id="btnCancelar">Cancelar</button>
+          <button class="btn btn-naranja" id="btnPausar" style="display:none">⏸ Pausar</button>
+          <button class="btn btn-verde" id="btnContinuar" style="display:none">▶ Continuar</button>
+          <button class="btn btn-azul" id="btnCerrar" style="display:none">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/raffle.js"></script>
+</body>
+</html>

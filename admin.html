@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Rifa Día de las Madres</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+  <!-- Pantalla de Login -->
+  <div id="loginScreen" style="display:none">
+    <div class="login-box">
+      <img src="assets/img/logo.png" class="logo" alt="Logo" onerror="this.style.display='none'">
+      <h2>Panel de Administración</h2>
+      <p>Ingresa la contraseña para continuar</p>
+      <form id="formLogin">
+        <input type="password" id="inputPwd" placeholder="Contraseña" autofocus>
+        <div id="errorLogin" style="color:var(--rojo);min-height:20px;font-size:.85em;margin-bottom:8px"></div>
+        <button type="submit" class="btn btn-azul">Entrar</button>
+      </form>
+      <p style="margin-top:24px;font-size:.8em">
+        <a href="index.html">← Volver al sorteo</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Panel principal -->
+  <div id="adminScreen" style="display:none">
+    <header class="encabezado">
+      <div class="marca">
+        <img src="assets/img/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+        <div class="titulo">
+          <h1>Panel Administrador</h1>
+          <p>Rifa Día de las Madres — INAIPI</p>
+        </div>
+      </div>
+      <div class="acciones">
+        <a class="btn btn-secundario" href="index.html">← Volver al sorteo</a>
+        <button class="btn btn-rojo" id="btnSalir">Salir</button>
+      </div>
+    </header>
+
+    <div class="contenedor">
+      <div class="admin-tabs">
+        <button data-tab="participantes" class="activa">👥 Participantes</button>
+        <button data-tab="premios">🎁 Premios</button>
+        <button data-tab="ganadores">🏆 Ganadores</button>
+        <button data-tab="config">⚙️ Configuración</button>
+      </div>
+
+      <!-- Panel: Participantes -->
+      <div class="panel activo" id="panel-participantes">
+        <div class="tarjeta">
+          <h3>📥 Cargar participantes desde CSV</h3>
+          <p class="desc">
+            El archivo debe ser CSV (separado por coma, punto y coma o tab) con las columnas:
+            <strong>Cedula, Nombre, Region, IddelCentro, NombredelCentro</strong>.
+          </p>
+          <div class="alerta info" style="font-size:.85em;margin-bottom:12px">
+            <strong>💡 Tip para acentos y ñ:</strong> al guardar desde Excel, elige
+            <strong>"CSV UTF-8 (delimitado por comas)"</strong> y no el "CSV (delimitado por comas)" normal.
+            El sistema autodetecta el encoding (UTF-8, UTF-16 o Windows-1252/ANSI) pero
+            el UTF-8 es el más seguro. Si los nombres ya cargados tienen ?, ?, vuelve a cargar el archivo
+            después de re-exportarlo como CSV UTF-8.
+          </div>
+          <div class="fila">
+            <div class="campo" style="flex:2">
+              <label>Archivo CSV</label>
+              <input type="file" id="archivoCSV" accept=".csv,.txt">
+            </div>
+            <button class="btn btn-azul" id="btnCargarReemplazar">Reemplazar todo</button>
+            <button class="btn btn-secundario" id="btnCargarAgregar">Agregar a los existentes</button>
+          </div>
+          <div id="alertaCarga" style="margin-top:14px"></div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>📊 Participantes cargados</h3>
+          <div class="conteo-regiones" id="conteoParticipantes"></div>
+          <div style="display:flex;gap:8px;margin-top:16px">
+            <button class="btn btn-secundario" id="btnExportarParticipantes">Exportar CSV</button>
+            <button class="btn btn-rojo" id="btnLimpiarParticipantes">Eliminar todos</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Premios -->
+      <div class="panel" id="panel-premios">
+        <div class="tarjeta">
+          <h3>🎁 Premios por región</h3>
+          <p class="desc">Configura los premios disponibles para cada región. La cantidad indica cuántas unidades se sortearán.</p>
+          <div class="fila">
+            <div class="campo" style="flex:1">
+              <label>Región</label>
+              <select id="regionPremio"></select>
+            </div>
+            <button class="btn btn-naranja" id="btnNuevoPremio">+ Nuevo premio</button>
+          </div>
+
+          <table class="tabla">
+            <thead>
+              <tr><th style="width:60px">Img</th><th>Premio</th><th style="width:100px">Cantidad</th><th style="width:80px">Orden</th><th style="width:120px">Acciones</th></tr>
+            </thead>
+            <tbody id="tbodyPremios"></tbody>
+          </table>
+        </div>
+
+        <!-- Editor de premio -->
+        <div class="tarjeta" id="editorPremio" style="display:none;border:2px dashed var(--naranja)">
+          <h3 id="tituloEditor">Nuevo premio</h3>
+          <input type="hidden" id="premioId">
+          <div class="fila">
+            <div class="campo">
+              <label>Región del premio *</label>
+              <select id="premioRegion"></select>
+            </div>
+            <div class="campo" style="flex:2">
+              <label>Nombre del premio *</label>
+              <input type="text" id="premioNombre" placeholder="Ej: Licuadora Oster">
+            </div>
+            <div class="campo">
+              <label>Cantidad de unidades *</label>
+              <input type="number" id="premioCantidad" min="1" value="1">
+            </div>
+            <div class="campo">
+              <label>Orden (menor = primero)</label>
+              <input type="number" id="premioOrden" value="0">
+            </div>
+          </div>
+          <div class="campo" style="margin-top:12px">
+            <label>Descripción (opcional)</label>
+            <input type="text" id="premioDesc" placeholder="Ej: Modelo BLSTPB-WBL, color azul">
+          </div>
+          <div class="fila" style="margin-top:12px">
+            <div class="campo">
+              <label>Imagen (opcional)</label>
+              <input type="file" id="premioImg" accept="image/*">
+            </div>
+            <div id="premioImgPreview" style="flex:0 0 auto;min-width:120px"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+            <button class="btn btn-secundario" id="btnCancelarPremio">Cancelar</button>
+            <button class="btn btn-verde" id="btnGuardarPremio">Guardar premio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Ganadores -->
+      <div class="panel" id="panel-ganadores">
+        <div class="tarjeta">
+          <h3>🏆 Ganadores del sorteo</h3>
+          <div class="fila">
+            <div class="campo" style="flex:2">
+              <label>Filtrar por región</label>
+              <select id="filtroGanadores"></select>
+            </div>
+            <button class="btn btn-azul" id="btnExportarGanadores">Exportar CSV</button>
+          </div>
+          <div style="overflow-x:auto;margin-top:14px">
+            <table class="tabla">
+              <thead>
+                <tr><th>#</th><th>Cédula</th><th>Nombre</th><th>Región</th><th>Centro</th><th>Premio</th></tr>
+              </thead>
+              <tbody id="tbodyGanadores"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>♻️ Resetear ganadores</h3>
+          <p class="desc">Útil si quieres volver a sortear una región. Esto NO borra premios ni participantes.</p>
+          <div class="fila">
+            <div class="campo">
+              <label>Región a resetear</label>
+              <select id="resetRegion"></select>
+            </div>
+            <button class="btn btn-rojo" id="btnResetGanadoresRegion">Borrar ganadores de esta región</button>
+            <button class="btn btn-rojo" id="btnResetGanadoresAll">Borrar TODOS los ganadores</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Config -->
+      <div class="panel" id="panel-config">
+        <div class="tarjeta">
+          <h3>🔐 Cambiar contraseña</h3>
+          <p class="desc">Contraseña inicial: <code>admin1234</code> — cámbiala apenas configures la app.</p>
+          <div class="fila">
+            <div class="campo">
+              <label>Nueva contraseña</label>
+              <input type="password" id="nuevaPwd">
+            </div>
+            <div class="campo">
+              <label>Confirmar contraseña</label>
+              <input type="password" id="confPwd">
+            </div>
+            <button class="btn btn-azul" id="btnCambiarPwd">Actualizar</button>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>🖼️ Logo de la asociación</h3>
+          <p class="desc">Sube una imagen (PNG/JPG) que se usará en toda la app.</p>
+          <div class="fila">
+            <div class="campo" style="flex:2">
+              <label>Subir nuevo logo</label>
+              <input type="file" id="archivoLogo" accept="image/*">
+            </div>
+            <div id="logoPreview" style="flex:1;display:flex;align-items:center;padding:8px"></div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>💾 Backup</h3>
+          <p class="desc">Exporta todos los datos a un archivo JSON, o restaura desde un backup previo.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-verde" id="btnExportarBackup">Exportar backup completo</button>
+            <label class="btn btn-secundario" style="margin:0">
+              Importar backup
+              <input type="file" id="archivoBackup" accept=".json" style="display:none">
+            </label>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>🔍 Diagnóstico</h3>
+          <p class="desc">Ver el estado real de la base de datos y reparar regiones mal guardadas.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-secundario" id="btnDiagnostico">Ver diagnóstico</button>
+            <button class="btn btn-naranja" id="btnNormalizarRegiones">Normalizar regiones de premios</button>
+          </div>
+          <pre id="salidaDiagnostico" style="background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:8px;max-height:400px;overflow:auto;font-size:12px;font-family:Consolas,monospace;display:none;white-space:pre-wrap"></pre>
+        </div>
+
+        <div class="tarjeta" style="border:2px solid var(--rojo)">
+          <h3 style="color:var(--rojo)">⚠️ Zona de peligro</h3>
+          <p class="desc">Borra TODOS los datos (participantes, premios, ganadores). No se puede deshacer.</p>
+          <button class="btn btn-rojo" id="btnResetTodo">Resetear toda la aplicación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
